@@ -6,7 +6,7 @@ HLSLPROGRAM
 #pragma vertex vert
 #pragma fragment frag
 #pragma target 3.5
-#pragma multi_compile __ HANG_GLIDER_STEREO
+#pragma multi_compile __ HANG_GLIDER_STEREO HANG_GLIDER_MULTIVIEW
 #pragma multi_compile _ STEREO_INSTANCING_ON STEREO_MULTIVIEW_ON
 #pragma multi_compile_instancing
 #pragma multi_compile_fwdbase
@@ -30,7 +30,7 @@ HLSLPROGRAM
 #pragma vertex vertAdd
 #pragma fragment fragAdd
 #pragma target 3.5
-#pragma multi_compile __ HANG_GLIDER_STEREO
+#pragma multi_compile __ HANG_GLIDER_STEREO HANG_GLIDER_MULTIVIEW
 #pragma multi_compile _ STEREO_INSTANCING_ON STEREO_MULTIVIEW_ON
 #pragma multi_compile_instancing
 #pragma multi_compile_fwdadd_fullshadows

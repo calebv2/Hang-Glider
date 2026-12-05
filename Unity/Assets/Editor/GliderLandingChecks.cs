@@ -54,7 +54,7 @@ internal static class GliderLandingChecks
         }
     }
 
-    static void DropTests(GameObject template, Vector3[] art, string role)
+    internal static void DropTests(GameObject template, Vector3[] art, string role)
     {
         var scene = EditorSceneManager.NewPreviewScene();
         var origin = new Vector3(128, 0, 0);

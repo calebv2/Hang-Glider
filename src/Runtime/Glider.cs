@@ -1,10 +1,14 @@
 using UnityEngine;
 using System.Linq;
+#if QUEST
+using Il2CppAlta.Networking;
+using Il2CppAlta.Inventory;
+#else
 using Alta.Networking;
 using Alta.Inventory;
-using HarmonyLib;
+#endif
 namespace HangGlider {
-public class Glider : MonoBehaviour
+public partial class Glider : MonoBehaviour
 	{
 		private static readonly Vector3 noseLocalAxis = Vector3.forward;
 
@@ -56,11 +60,15 @@ public class Glider : MonoBehaviour
 
 		private float airspeed;
 
+#if !QUEST
 		[GetComponent]
+#endif
 		public Pickup pickup;
 
 		internal static Glider activeGlider;
+#if !QUEST
         internal System.Collections.Generic.List<Player> DeferredUnloads;
+#endif
         private NetworkEntity trackedEntity;
         private bool removedWhileHeld, localHandRemoved, removedDuringGlide;
         private RigidbodyInterpolation? freeInterpolation;
@@ -82,7 +90,11 @@ public class Glider : MonoBehaviour
         {
             get
             {
+#if QUEST
+                var owner = PlayerController.Current?.TryCast<SmoothLocomotionPlayerController>();
+#else
                 var owner=PlayerController.Current as SmoothLocomotionPlayerController;
+#endif
                 var loco=Core.localSmoothLocomotion;
                 if(pickup==null||pickup.Entity==null||pickup.Entity.IsBeingDestroyed||pickup.IsDocked||loco==null||owner==null||owner.SmoothLocomotion!=loco||!owner.IsAlive||owner.IsDowned||!loco.IsEnabled)return false;
                 bool left=false,right=false;
@@ -134,22 +146,30 @@ public class Glider : MonoBehaviour
 		{
             if(pickup==null)pickup=GetComponent<Pickup>();
             if(pickup==null)return;
+#if QUEST
+            SubscribeQuestEvents();
+#else
 			pickup.InteractionStarted += InteractionStarted;
 			pickup.InteractionEnded += InteractionEnded;
             pickup.Docked += Docked;
             pickup.Undocked += Undocked;
             trackedEntity = GetComponent<NetworkEntity>();
             if (trackedEntity != null) trackedEntity.DestroyedByScene += RemovedByScene;
+#endif
 		}
 
 		private void OnDisable()
 		{
             if(pickup==null)return;
+#if QUEST
+            UnsubscribeQuestEvents();
+#else
 			pickup.InteractionStarted -= InteractionStarted;
 			pickup.InteractionEnded -= InteractionEnded;
             pickup.Docked -= Docked;
             pickup.Undocked -= Undocked;
             if (trackedEntity != null) trackedEntity.DestroyedByScene -= RemovedByScene;
+#endif
             trackedEntity = null;
             storedDock = null;
             ResetFlight();
@@ -172,7 +192,7 @@ public class Glider : MonoBehaviour
                 body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
         }
 
-        void Docked(Interactor hand,Pickup item,Alta.Inventory.PickupDock dock)
+        void Docked(Interactor hand,Pickup item,PickupDock dock)
         {
             ResetFlight();
             if (item.Rigidbody != null) ApplyStoredPhysics(item.Rigidbody);
@@ -195,7 +215,7 @@ public class Glider : MonoBehaviour
             body.isKinematic = true;
         }
 
-        void Undocked(Interactor hand, Pickup item, Alta.Inventory.PickupDock dock)
+        void Undocked(Interactor hand, Pickup item, PickupDock dock)
         {
             GliderStorage.Report?.Invoke("HANG_GLIDER_STORAGE_UNDOCK entity=" + item.Entity.Identifier + " hand=" + (hand != null));
             RestoreFreePhysics(item.Rigidbody);
@@ -284,7 +304,9 @@ public class Glider : MonoBehaviour
             if (removedWhileHeld)
                 MelonLoader.MelonLogger.Msg("HANG_GLIDER_HELD_REMOVED entity=" + entity.Identifier + " unload=" + isUnload
                     + " localHand=" + localHandRemoved + " gliding=" + removedDuringGlide);
+#if !QUEST
             DeferredUnloads = null;
+#endif
             removedWhileHeld = localHandRemoved = removedDuringGlide = false;
         }
 
@@ -358,7 +380,9 @@ public class Glider : MonoBehaviour
 		{
             if (NetworkSceneManager.IsServer)
             {
+#if !QUEST
                 if (DeferredUnloads != null) GliderVisibility.Reconcile(this);
+#endif
                 return;
             }
             if (locomotion == null || (activeGlider != this && (pickup == null || !pickup.IsInteractedWith))) return;

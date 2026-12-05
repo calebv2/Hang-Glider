@@ -17,5 +17,10 @@
 /Unity/Assets/Plugins.meta
 *.log
 *.csproj
+!/Quest/HangGlider.csproj
+/Quest/bin/
+/Quest/obj/
+/Quest/Builds/*
+!/Quest/Builds/hang-glider
 *.sln
 .vs/

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>HangGlider</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DefineConstants>$(DefineConstants);QUEST</DefineConstants>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+  </PropertyGroup>
+  <Target Name="CheckQuestDependencies" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(QuestReferences)/Il2CppRoot.Township.dll')" Text="Set QuestReferences to the ATT Quest reference assembly directory." />
+    <Error Condition="!Exists('$(QuestSyncLib)') Or !Exists('$(QuestWorkshop)')" Text="Set QuestSyncLib and QuestWorkshop to the Quest SyncLib and ATT Workshop Utilities DLLs." />
+  </Target>
+  <ItemGroup>
+    <Reference Include="$(QuestReferences)/*.dll" Private="false" />
+    <Reference Include="SyncLib" HintPath="$(QuestSyncLib)" Private="false" />
+    <Reference Include="ATT Workshop Utilities" HintPath="$(QuestWorkshop)" Private="false" />
+    <Compile Include="../src/AssemblyInfo.cs;../src/Runtime/Glider.cs;../src/Runtime/GliderStorage.cs" />
+    <EmbeddedResource Include="Builds/hang-glider" LogicalName="HangGlider.Resources.glider" />
+    <EmbeddedResource Include="../src/Builds/hang-glider-workbench.bin" LogicalName="HangGlider.Resources.workbench" />
+  </ItemGroup>
+</Project>
